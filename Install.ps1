@@ -35,15 +35,18 @@ function Test-FileLocked([string]$Path) {
 if ($Uninstall) {
     # every Revit version that has the add-in, installed or not (Revit may have been removed before the add-in)
     $removeFailed = 0
+    $removedOrTried = 0
     foreach ($addinsDir in Get-ChildItem "$env:APPDATA\Autodesk\Revit\Addins" -Directory -ErrorAction SilentlyContinue) {
         $manifest = "$($addinsDir.FullName)\RevitMcpBridge.addin"
         $addinFolder = "$($addinsDir.FullName)\RevitMcpBridge"
         if (-not (Test-Path $manifest) -and -not (Test-Path $addinFolder)) { continue }
+        $removedOrTried++
         if (Test-FileLocked "$addinFolder\RevitMcpBridge.dll") { Write-Host "Revit $($addinsDir.Name) : FAILED - Revit is open; close it and run again" -ForegroundColor Red; $removeFailed++; continue }
         Remove-Item $manifest -ErrorAction SilentlyContinue
         if (Test-Path $addinFolder) { Remove-Item -Recurse -Force $addinFolder }
         Write-Host "Revit $($addinsDir.Name) : uninstalled" -ForegroundColor Green
     }
+    if ($removedOrTried -eq 0) { Write-Host "Revit MCP Bridge is not installed in any Revit version." }
     Wait-BeforeClose
     if ($removeFailed -gt 0) { exit 1 }
     return
@@ -62,11 +65,12 @@ Get-ChildItem $here -Recurse -File | Unblock-File      # files downloaded from t
 
 $installed = 0
 $failed = 0
+$testRoot = Join-Path $env:TEMP ("RevitMcpBridge_test\" + [guid]::NewGuid().ToString("N"))   # a new folder per run: an older test dll may be loaded somewhere
 foreach ($revitFolder in $revits) {
     $year = [int]$revitFolder.Name.Substring($revitFolder.Name.Length - 4)
     $revitDir = $revitFolder.FullName
     $addinsDir = "$env:APPDATA\Autodesk\Revit\Addins\$year"
-    $out = if ($TestOnly) { Join-Path $env:TEMP "RevitMcpBridge_test\$year" } else { "$addinsDir\RevitMcpBridge" }
+    $out = if ($TestOnly) { "$testRoot\$year" } else { "$addinsDir\RevitMcpBridge" }
     try {
         if (Test-FileLocked "$out\RevitMcpBridge.dll") { throw "Revit $year is open; close it and run the installer again" }
         New-Item -ItemType Directory -Force "$out\lib", "$out\ui\icons" | Out-Null
@@ -88,5 +92,6 @@ if ($installed -gt 0 -and -not $TestOnly) {
     Write-Host "Connect Claude Code:  claude mcp add --transport http revit http://localhost:5248/mcp"
     Write-Host "Log: %LOCALAPPDATA%\revit_mcp_bridge\bridge.log"
 }
+if ($TestOnly) { Remove-Item -Recurse -Force $testRoot -ErrorAction SilentlyContinue }   # a test dll loaded somewhere stays; the rest goes
 Wait-BeforeClose
 if ($failed -gt 0) { exit 1 }

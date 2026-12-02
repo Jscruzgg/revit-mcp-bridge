@@ -9,14 +9,14 @@ A Revit add-in that runs a local [MCP](https://modelcontextprotocol.io) server i
 
 ## Install
 
-1. Download `RevitMcpBridge.zip` from the [latest release](../../releases/latest) and unzip it anywhere.
+1. Download `RevitMcpBridge-Setup.exe` from the [latest release](../../releases/latest) (or `RevitMcpBridge.zip` and unzip it).
 2. Close Revit.
-3. Double-click `Install.bat`. It finds every Revit 2022+ installed in the default folder (`C:\Program Files\Autodesk\Revit <year>`), compiles the add-in for each one and installs it for your user (no admin rights).
+3. Run `RevitMcpBridge-Setup.exe` and press **Install** (or double-click `Install.bat` from the zip). Windows may warn that the publisher is unknown (the exe is not signed): **More info > Run anyway**. It finds every Revit 2022+ installed in the default folder (`C:\Program Files\Autodesk\Revit <year>`), compiles the add-in for each one and installs it for your user (no admin rights).
 4. Open Revit: tab **Claude > MCP > MCP Bridge** shows the status and the URL (the first Revit opened gets `http://localhost:5248/mcp`).
 
-Needs: Windows, Revit 2022 or later. Nothing else (no Visual Studio, no .NET SDK): it uses the .NET Framework compiler that Windows has (Revit 2022-2024) and the bundled Roslyn with the .NET runtime that Revit installs (Revit 2025+).
+Needs: Windows with .NET Framework 4.8 and Windows PowerShell 5.1 (both standard on Windows 10/11), Revit 2022 or later. No Visual Studio, no .NET SDK: it uses the .NET Framework compiler that Windows has (Revit 2022-2024) and the bundled Roslyn with the .NET runtime that Revit installs (Revit 2025+).
 
-Uninstall: `Uninstall.bat` (close Revit first).
+Uninstall: **Uninstall** in the setup, or `Uninstall.bat` (close Revit first).
 
 ## Connect an MCP client
 
@@ -87,7 +87,7 @@ The repo holds the sources only; the release zip adds `lib\` (Roslyn). To build 
 .\package.ps1 -RoslynDir <folder with Microsoft.CodeAnalysis.dll, Microsoft.CodeAnalysis.CSharp.dll and their .NET Framework dependencies>
 ```
 
-It copies the Roslyn dlls to `lib\`, test-compiles the add-in for every Revit 2022+ on the PC (`Install.ps1 -TestOnly`) and writes `dist\RevitMcpBridge.zip`. By default it takes the dlls from pyRevit (`%APPDATA%\pyRevit-Master\bin\netfx`), which ships them.
+It copies the Roslyn dlls to `lib\`, test-compiles the add-in for every Revit 2022+ on the PC (`Install.ps1 -TestOnly`) and writes `dist\RevitMcpBridge.zip`. By default it takes the dlls from pyRevit (`%APPDATA%\pyRevit-Master\bin\netfx`), which ships them. `.\setup.ps1` (same `-RoslynDir`) runs it and then builds `dist\RevitMcpBridge-Setup.exe`: `setup\Setup.cs` with that zip embedded. The setup extracts it to a temp folder and runs its `Install.ps1`, so it still compiles on the target PC.
 
 Layout: `src\Host\RevitMcpBridge.cs` (add-in: MCP server, script compiler, jobs, status window), `src\Host\Ui.cs` (window style), `src\Build\` (compile step for Revit 2025+), `client\` (PowerShell clients). Sources are C# 5 so the same files build with the .NET Framework compiler (Revit 2022-2024) and Roslyn (2025+).
 
