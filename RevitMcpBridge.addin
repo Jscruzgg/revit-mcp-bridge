@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RevitAddIns>
+  <AddIn Type="Application">
+    <Name>Revit MCP Bridge</Name>
+    <Assembly>RevitMcpBridge\RevitMcpBridge.dll</Assembly>
+    <FullClassName>RevitMcpBridge.BridgeApp</FullClassName>
+    <ClientId>330eca32-c47c-4128-9d49-84de9bc277ee</ClientId>
+    <VendorId>RMCP</VendorId>
+    <VendorDescription>Local MCP server for Revit (http://localhost:5248-5257/mcp)</VendorDescription>
+  </AddIn>
+</RevitAddIns>
